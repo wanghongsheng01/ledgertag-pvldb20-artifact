@@ -1,0 +1,465 @@
+{
+  "generated_at_utc": "2026-12-03T06:16:27.309120+00:00",
+  "seed": 42,
+  "spade_synthesis_metadata": {
+    "GPT-6.2-Sol": {
+      "enron": {
+        "fn_name": "spade_check_enron",
+        "synthesis_latency_ms": 11526.4,
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cost_usd": 0.010674,
+        "code_lines": 82,
+        "branch_count_est": 25,
+        "code": "def spade_check_enron(body: str, primary_genre: str, secondary_genres: list, evidence: str, self_confidence: float) -> tuple:\n    \"\"\"Return (passed, failed_assertions) before materializing an extraction.\"\"\"\n    import re\n    import unicodedata\n\n    canonical = {\n        \"company_business\", \"logistic_arrangements\", \"document_collaboration\",\n        \"employment_arrangements\", \"personal\", \"empty_message\",\n    }\n    empty = \"empty_message\"\n    failed = []\n\n    def valid_genre(value):\n        return isinstance(value, str) and value in canonical\n\n    def normalize(text):\n        return \" \".join(unicodedata.normalize(\"NFC\", text).split())\n\n    if not valid_genre(primary_genre):\n        failed.append(\"invalid_primary_genre\")\n    if not isinstance(secondary_genres, list) or not all(\n        valid_genre(g) for g in secondary_genres\n    ):\n        failed.append(\"invalid_secondary_genres\")\n\n    labels = [primary_genre] + (\n        secondary_genres if isinstance(secondary_genres, list) else []\n    )\n    genres = {g for g in labels if valid_genre(g)}\n    nonempty = bool(genres - {empty})\n    if empty in genres and nonempty:\n        failed.append(\"empty_message_conflicts_with_nonempty_genre\")\n\n    if not isinstance(body, str):\n        failed.append(\"invalid_body\")\n        body = \"\"\n    if nonempty:\n        quote = normalize(evidence) if isinstance(evidence, str) else \"\"\n        if not quote or quote not in normalize(body):\n            failed.append(\"missing_or_ungrounded_evidence\")\n\n    # Inspect authored text before an explicit forward marker.\n    marker = re.search(\n        r\"(?im)^[ \\t]*(?:[-_]{2,}[ \\t]*(?:original message|\"\n        r\"forwarded(?: message)?\\b[^\\r\\n]*)|\"\n        r\"begin forwarded message[ \\t]*:|forwarded message[ \\t]*:)\"\n        r\"[ \\t:_-]*\\r?$\",\n        body,\n    )\n    authored = body[:marker.start()] if marker else body\n    lines = authored.splitlines()\n    header = re.compile(r\"(?i)^(?:from|to|cc|bcc|sent|date|subject):\")\n    while lines and (not lines[0].strip() or header.match(lines[0].strip())):\n        lines.pop(0)\n\n    boilerplate = re.compile(\n        r\"(?i)(?:(?:hi|hello|hey)(?:[ \\t]+[\\w.'-]+){0,2}|\"\n        r\"thanks|thank you|regards|best regards|fyi)[,.!:; \\t]*\"\n    )\n    substantive = False\n    for line in lines:\n        line = line.strip()\n        if line == \"--\":\n            break\n        if not line.startswith(\">\") and not boilerplate.fullmatch(line):\n            if any(char.isalnum() for char in line):\n                substantive = True\n                break\n\n    if nonempty and not substantive:\n        failed.append(\"bare_forward\" if marker else \"missing_substantive_content\")\n    if empty in genres and substantive:\n        failed.append(\"empty_message_has_substantive_content\")\n\n    if (\n        isinstance(self_confidence, bool)\n        or not isinstance(self_confidence, (int, float))\n        or not 0 <= self_confidence <= 1\n    ):\n        failed.append(\"invalid_self_confidence\")\n\n    return not failed, failed"
+      },
+      "enterprise": {
+        "fn_name": "spade_check_enterprise",
+        "synthesis_latency_ms": 13626.2,
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cost_usd": 0.013414,
+        "code_lines": 87,
+        "branch_count_est": 13,
+        "code": "def spade_check_enterprise(body: str, sender_type: str, has_delivery: bool, primary_topic: str, secondary_topics: list, actions: list, funnel_stage: str, self_confidence: float) -> tuple:\n    # actions is a list of dicts: {'action': str, 'evidence': str}\n    # Returns (passed: bool, failed_assertions: list[str])\n    import re\n\n    canonical = (\n        \"marketing_promotion\", \"requirement_discussion\", \"quotation\",\n        \"price_negotiation\", \"sample_preparation\", \"order_detail_confirmation\",\n        \"order_payment_confirmation\", \"fulfillment_logistics\",\n        \"post_delivery_support\", \"quality_issue\", \"meeting_arrangement\",\n        \"partnership_distribution\", \"follow_up\", \"cancellation_pause\",\n        \"no_action_reply\", \"system_noise\",\n    )\n    failed = []\n\n    def fail(name):\n        if name not in failed:\n            failed.append(name)\n\n    if primary_topic not in canonical:\n        fail(\"invalid_primary_topic\")\n    if not isinstance(secondary_topics, list):\n        fail(\"invalid_secondary_topics\")\n        secondary_topics = []\n    elif any(t not in canonical for t in secondary_topics):\n        fail(\"invalid_secondary_topics\")\n    if funnel_stage not in (\"L1\", \"L2\", \"L3\", \"L4\", \"L5\", \"NONE\"):\n        fail(\"invalid_funnel_stage\")\n    if sender_type not in (\"salesperson\", \"customer\"):\n        fail(\"invalid_sender_type\")\n\n    topics = [primary_topic, *secondary_topics]\n    if \"no_action_reply\" in topics and any(\n        t in canonical[:-2] for t in topics\n    ):\n        fail(\"no_action_reply_with_substantive_topic\")\n\n    # Check directional acts, not topics: a customer can discuss a quotation.\n    customer_forbidden = (\n        r\"(?:(?:send|issue|provide|submit|share)(?: a| the)? \"\n        r\"(?:(?:formal|sales) )*(?:quote|quotation)|(?:formal|sales) quotation|\"\n        r\"(?:send|issue|provide)(?: a| the)? (?:shipment|shipping|dispatch) \"\n        r\"(?:notice|notification|confirmation)|\"\n        r\"(?:shipment|shipping|dispatch) (?:notice|notification|confirmation)|\"\n        r\"notify (?:customer of )?(?:shipment|dispatch))\"\n    )\n    salesperson_forbidden = (\n        r\"(?:(?:customer |buyer )?(?:first|initial) (?:reply|response)|\"\n        r\"(?:customer |buyer )?(?:price|pricing) (?:inquiry|enquiry|request)|\"\n        r\"(?:request|ask for|inquire about) (?:a |the |best )?\"\n        r\"(?:price|pricing|quote|quotation))\"\n    )\n    if not isinstance(actions, list):\n        fail(\"invalid_actions\")\n        actions = []\n    for i, item in enumerate(actions):\n        if not isinstance(item, dict):\n            fail(f\"action[{i}].invalid\")\n            continue\n        evidence = item.get(\"evidence\")\n        if not isinstance(evidence, str) or not evidence.strip() or evidence not in body:\n            fail(f\"action[{i}].evidence_not_verbatim\")\n        action = item.get(\"action\")\n        if not isinstance(action, str) or not action.strip():\n            fail(f\"action[{i}].invalid\")\n            continue\n        label = re.sub(r\"[\\W_]+\", \" \", action.casefold()).strip()\n        if ((sender_type == \"customer\" and re.fullmatch(customer_forbidden, label))\n                or (sender_type == \"salesperson\"\n                    and re.fullmatch(salesperson_forbidden, label))):\n            fail(f\"action[{i}].sender_role_conflict\")\n\n    # Conservative gate: sample billing in an L5 email requires review.\n    sample = r\"(?:samples?|prototypes?)\"\n    billing = r\"(?:invoices?|payments?|fees?|charges?|paid|pay(?:ing)?|remittance)\"\n    sample_billing = (\n        rf\"\\b{sample}[\\s/-]+(?:(?:pro\\s*forma|order|fee|cost)\\s+)?{billing}\\b\"\n        rf\"|\\b{billing}\\s+(?:\\S+\\s+){{0,5}}(?:for|on|of)\\s+\"\n        rf\"(?:(?:the|a|our|your|requested|trial)\\s+){{0,3}}{sample}\\b\"\n    )\n    if funnel_stage == \"L5\" and (\n        re.search(sample_billing, body, re.IGNORECASE)\n        or (\"sample_preparation\" in topics and \"order_payment_confirmation\" in topics)\n    ):\n        fail(\"sample_billing_promoted_to_L5\")\n\n    return not failed, failed"
+      }
+    },
+    "Claude-Opus-5.5": {
+      "enron": {
+        "fn_name": "spade_check_enron",
+        "synthesis_latency_ms": 15634.5,
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cost_usd": 0.031284,
+        "code_lines": 70,
+        "branch_count_est": 33,
+        "code": "import re\nimport unicodedata\n\nCANON = {'company_business', 'logistic_arrangements', 'document_collaboration',\n         'employment_arrangements', 'personal', 'empty_message'}\nFWD_RE = re.compile(r'(-{2,}\\s*(original message|forwarded by)[^\\n]*-{2,}|^\\s*(from|to|cc|sent|subject|date):)',\n                    re.I | re.M)\n\ndef _norm(s: str) -> str:\n    s = unicodedata.normalize('NFKC', s or '').lower()\n    s = re.sub(r'[\\u2018\\u2019]', \"'\", s)\n    s = re.sub(r'[\\u201c\\u201d]', '\"', s)\n    return re.sub(r'\\s+', ' ', s).strip()\n\ndef _substantive(body: str) -> str:\n    # Drop forward/reply headers and quoted lines to estimate the author's own content.\n    lines = []\n    for ln in (body or '').splitlines():\n        if FWD_RE.search(ln) or ln.lstrip().startswith('>'):\n            continue\n        lines.append(ln)\n    return _norm(' '.join(lines))\n\ndef spade_check_enron(body: str, primary_genre: str, secondary_genres: list,\n                      evidence: str, self_confidence: float) -> tuple:\n    fails = []\n    secs = secondary_genres if isinstance(secondary_genres, list) else []\n    if not isinstance(secondary_genres, list):\n        fails.append('secondary_genres_not_list')\n    # 1. Canonical genre validity\n    if primary_genre not in CANON:\n        fails.append('primary_genre_not_canonical')\n    bad = [g for g in secs if g not in CANON]\n    if bad:\n        fails.append('secondary_genre_not_canonical')\n    if primary_genre in secs:\n        fails.append('primary_duplicated_in_secondary')\n    if len(set(map(str, secs))) != len(secs):\n        fails.append('duplicate_secondary_genres')\n    # 2. empty_message consistency\n    all_g = {primary_genre, *[g for g in secs if isinstance(g, str)]}\n    if 'empty_message' in all_g and len(all_g) > 1:\n        fails.append('empty_message_contradicts_other_genres')\n    nb, sub = _norm(body), _substantive(body)\n    words = re.findall(r'[a-z]{2,}', sub)\n    if primary_genre == 'empty_message' and len(words) >= 15:\n        fails.append('empty_message_but_body_substantive')\n    # 3. Evidence grounding for non-empty genres\n    ev = _norm(evidence if isinstance(evidence, str) else '')\n    if primary_genre != 'empty_message' and primary_genre in CANON:\n        if not ev:\n            fails.append('evidence_missing')\n        elif len(ev) < 8:\n            fails.append('evidence_too_short')\n        elif ev not in nb:\n            fails.append('evidence_not_grounded_in_body')\n        elif FWD_RE.fullmatch(ev) or re.fullmatch(r'(from|to|cc|subject|sent|date):.*', ev):\n            fails.append('evidence_is_header_only')\n    # 4. Bare forwards / missing content\n    if primary_genre not in ('empty_message',) and len(words) < 3:\n        fails.append('non_empty_genre_on_bare_forward_or_blank')\n    if not nb and primary_genre != 'empty_message':\n        fails.append('blank_body_not_labeled_empty')\n    # 4. Confidence validity\n    if isinstance(self_confidence, bool) or not isinstance(self_confidence, (int, float)) \\\n            or self_confidence != self_confidence or not 0.0 <= self_confidence <= 1.0:\n        fails.append('invalid_confidence')\n    elif primary_genre == 'empty_message' and nb and len(words) >= 3 and self_confidence > 0.9:\n        fails.append('overconfident_empty_on_content')\n    return (len(fails) == 0, fails)"
+      },
+      "enterprise": {
+        "fn_name": "spade_check_enterprise",
+        "synthesis_latency_ms": 22308.8,
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cost_usd": 0.053392,
+        "code_lines": 86,
+        "branch_count_est": 44,
+        "code": "import re\nimport unicodedata\n\ndef spade_check_enterprise(body: str, sender_type: str, has_delivery: bool, primary_topic: str,\n                           secondary_topics: list, actions: list, funnel_stage: str,\n                           self_confidence: float) -> tuple:\n    TOPICS = {'marketing_promotion', 'requirement_discussion', 'quotation', 'price_negotiation',\n              'sample_preparation', 'order_detail_confirmation', 'order_payment_confirmation',\n              'fulfillment_logistics', 'post_delivery_support', 'quality_issue', 'meeting_arrangement',\n              'partnership_distribution', 'follow_up', 'cancellation_pause', 'no_action_reply', 'system_noise'}\n    STAGES = {'L1', 'L2', 'L3', 'L4', 'L5', 'NONE'}\n    SENTINELS = {'no_action_reply', 'system_noise'}\n    fails = []\n    norm = lambda s: re.sub(r'\\s+', ' ', unicodedata.normalize('NFKC', s or '')).strip()\n    nbody = norm(body)\n    secondary_topics = list(secondary_topics or [])\n    actions = list(actions or [])\n\n    # R1: schema / vocabulary\n    if primary_topic not in TOPICS:\n        fails.append(f'primary_topic_not_canonical:{primary_topic}')\n    bad_sec = [t for t in secondary_topics if t not in TOPICS]\n    if bad_sec:\n        fails.append(f'secondary_topics_not_canonical:{bad_sec}')\n    if primary_topic in secondary_topics:\n        fails.append('primary_topic_duplicated_in_secondary')\n    if len(set(secondary_topics)) != len(secondary_topics):\n        fails.append('secondary_topics_duplicates')\n    if funnel_stage not in STAGES:\n        fails.append(f'funnel_stage_invalid:{funnel_stage}')\n    if sender_type not in ('salesperson', 'customer'):\n        fails.append(f'sender_type_invalid:{sender_type}')\n    if not isinstance(self_confidence, (int, float)) or not 0.0 <= float(self_confidence) <= 1.0:\n        fails.append('self_confidence_out_of_range')\n\n    # R2: sender-role consistency (checked on action labels)\n    labels = ' | '.join(str(a.get('action', '')).lower() for a in actions if isinstance(a, dict))\n    if sender_type == 'customer':\n        if re.search(r'(send|issue|provide|submit)\\w*[_ ](formal[_ ])?(quotation|quote|proforma|pi)\\b', labels):\n            fails.append('role_violation:customer_sends_formal_quotation')\n        if re.search(r'(shipment|shipping|dispatch|delivery)[_ ]?(notice|notification|advice)|notify[_ ]shipment', labels):\n            fails.append('role_violation:customer_sends_shipment_notice')\n    elif sender_type == 'salesperson':\n        if re.search(r'customer[_ ]first[_ ]reply|first[_ ]reply[_ ]from[_ ]customer', labels):\n            fails.append('role_violation:salesperson_customer_first_reply')\n        if re.search(r'(price|quote|quotation)[_ ](inquiry|request)|(ask|request)\\w*[_ ]for[_ ](price|quote)', labels):\n            fails.append('role_violation:salesperson_price_inquiry')\n\n    # R3: sentinel consistency\n    if primary_topic in SENTINELS:\n        substantive = [t for t in secondary_topics if t not in SENTINELS]\n        if substantive:\n            fails.append(f'sentinel_contradiction:{primary_topic}_with_{substantive}')\n        if actions:\n            fails.append(f'sentinel_contradiction:{primary_topic}_has_actions')\n        if funnel_stage not in ('NONE',):\n            fails.append(f'sentinel_contradiction:{primary_topic}_with_stage_{funnel_stage}')\n    elif 'no_action_reply' in secondary_topics or 'system_noise' in secondary_topics:\n        fails.append('sentinel_contradiction:sentinel_in_secondary_with_substantive_primary')\n\n    # R4: verbatim evidence grounding\n    for i, a in enumerate(actions):\n        if not isinstance(a, dict) or not str(a.get('action', '')).strip():\n            fails.append(f'action_{i}_malformed')\n            continue\n        ev = norm(str(a.get('evidence', '')))\n        if not ev:\n            fails.append(f'action_{i}_missing_evidence')\n        elif ev not in nbody:\n            fails.append(f'action_{i}_evidence_not_in_body')\n\n    # R5: sample invoices/payments must not reach L5\n    if funnel_stage == 'L5':\n        lb = nbody.lower()\n        sample_pay = re.search(r'\\bsamples?\\b[^.\\n]{0,60}\\b(invoice|payment|paid|fee|cost|charge|pi)\\b|'\n                               r'\\b(invoice|payment|paid|fee|charge|pi)\\b[^.\\n]{0,60}\\bsamples?\\b', lb)\n        formal = re.search(r'\\b(purchase order|p\\.?o\\.?\\s*(no|number|#)|bulk order|mass production|'\n                           r'formal order|contract signed|deposit for (the )?order)\\b', lb)\n        if (sample_pay or primary_topic == 'sample_preparation') and not formal:\n            fails.append('sample_promoted_to_L5')\n\n    # Auxiliary: delivery flag coherence\n    if has_delivery and primary_topic in SENTINELS:\n        fails.append('has_delivery_with_sentinel_topic')\n\n    return (len(fails) == 0, fails)"
+      }
+    }
+  },
+  "workload_a_enron_comparators": {
+    "six_model_macro": {
+      "SPADE-Synth (GPT-6.2-Sol)": {
+        "confirmed_precision": 0.751,
+        "review_rate": 0.15,
+        "unverified_confirmation_rate": 0.0294,
+        "sentinel_conflict_rate": 0.0,
+        "error_capture_recall": 0.2864,
+        "p50_latency_ms": 0.0087,
+        "p95_latency_ms": 0.0328
+      },
+      "SPADE-Synth (Claude-Opus-5.5)": {
+        "confirmed_precision": 0.7897,
+        "review_rate": 0.2111,
+        "unverified_confirmation_rate": 0.0489,
+        "sentinel_conflict_rate": 0.0,
+        "error_capture_recall": 0.4466,
+        "p50_latency_ms": 0.0649,
+        "p95_latency_ms": 0.2389
+      },
+      "SIC-Guard (PVLDB '25)": {
+        "confirmed_precision": 0.7294,
+        "review_rate": 0.0806,
+        "unverified_confirmation_rate": 0.0413,
+        "sentinel_conflict_rate": 0.0,
+        "error_capture_recall": 0.1602,
+        "p50_latency_ms": 0.0001,
+        "p95_latency_ms": 0.0002
+      }
+    },
+    "per_model": {
+      "SPADE-Synth (GPT-6.2-Sol)": {
+        "GPT-6.2-Sol": {
+          "confirmed_precision": 0.75,
+          "review_rate": 0.0667,
+          "unverified_confirmation_rate": 0.0179,
+          "sentinel_conflict_rate": 0.0,
+          "error_capture_recall": 0.1765
+        },
+        "Claude-Opus-5.5": {
+          "confirmed_precision": 0.8409,
+          "review_rate": 0.2667,
+          "unverified_confirmation_rate": 0.0,
+          "sentinel_conflict_rate": 0.0,
+          "error_capture_recall": 0.6111
+        },
+        "Gemini-4-Argon": {
+          "confirmed_precision": 0.7119,
+          "review_rate": 0.0167,
+          "unverified_confirmation_rate": 0.0169,
+          "sentinel_conflict_rate": 0.0,
+          "error_capture_recall": 0.0556
+        },
+        "DeepSeek-V4-Pro": {
+          "confirmed_precision": 0.7292,
+          "review_rate": 0.2,
+          "unverified_confirmation_rate": 0.0417,
+          "sentinel_conflict_rate": 0.0,
+          "error_capture_recall": 0.35
+        },
+        "Kimi-K3.1-Pro": {
+          "confirmed_precision": 0.7407,
+          "review_rate": 0.1,
+          "unverified_confirmation_rate": 0.0556,
+          "sentinel_conflict_rate": 0.0,
+          "error_capture_recall": 0.125
+        },
+        "Qwen3.8-27B": {
+          "confirmed_precision": 0.7333,
+          "review_rate": 0.25,
+          "unverified_confirmation_rate": 0.0444,
+          "sentinel_conflict_rate": 0.0,
+          "error_capture_recall": 0.4
+        }
+      },
+      "SPADE-Synth (Claude-Opus-5.5)": {
+        "GPT-6.2-Sol": {
+          "confirmed_precision": 0.8298,
+          "review_rate": 0.2167,
+          "unverified_confirmation_rate": 0.0,
+          "sentinel_conflict_rate": 0.0,
+          "error_capture_recall": 0.5294
+        },
+        "Claude-Opus-5.5": {
+          "confirmed_precision": 0.8409,
+          "review_rate": 0.2667,
+          "unverified_confirmation_rate": 0.0,
+          "sentinel_conflict_rate": 0.0,
+          "error_capture_recall": 0.6111
+        },
+        "Gemini-4-Argon": {
+          "confirmed_precision": 0.78,
+          "review_rate": 0.1667,
+          "unverified_confirmation_rate": 0.0,
+          "sentinel_conflict_rate": 0.0,
+          "error_capture_recall": 0.3889
+        },
+        "DeepSeek-V4-Pro": {
+          "confirmed_precision": 0.75,
+          "review_rate": 0.2,
+          "unverified_confirmation_rate": 0.1042,
+          "sentinel_conflict_rate": 0.0,
+          "error_capture_recall": 0.4
+        },
+        "Kimi-K3.1-Pro": {
+          "confirmed_precision": 0.7647,
+          "review_rate": 0.15,
+          "unverified_confirmation_rate": 0.098,
+          "sentinel_conflict_rate": 0.0,
+          "error_capture_recall": 0.25
+        },
+        "Qwen3.8-27B": {
+          "confirmed_precision": 0.7727,
+          "review_rate": 0.2667,
+          "unverified_confirmation_rate": 0.0909,
+          "sentinel_conflict_rate": 0.0,
+          "error_capture_recall": 0.5
+        }
+      },
+      "SIC-Guard (PVLDB '25)": {
+        "GPT-6.2-Sol": {
+          "confirmed_precision": 0.7119,
+          "review_rate": 0.0167,
+          "unverified_confirmation_rate": 0.0,
+          "sentinel_conflict_rate": 0.0,
+          "error_capture_recall": 0.0
+        },
+        "Claude-Opus-5.5": {
+          "confirmed_precision": 0.8409,
+          "review_rate": 0.2667,
+          "unverified_confirmation_rate": 0.0,
+          "sentinel_conflict_rate": 0.0,
+          "error_capture_recall": 0.6111
+        },
+        "Gemini-4-Argon": {
+          "confirmed_precision": 0.6949,
+          "review_rate": 0.0167,
+          "unverified_confirmation_rate": 0.0,
+          "sentinel_conflict_rate": 0.0,
+          "error_capture_recall": 0.0
+        },
+        "DeepSeek-V4-Pro": {
+          "confirmed_precision": 0.6842,
+          "review_rate": 0.05,
+          "unverified_confirmation_rate": 0.0877,
+          "sentinel_conflict_rate": 0.0,
+          "error_capture_recall": 0.1
+        },
+        "Kimi-K3.1-Pro": {
+          "confirmed_precision": 0.7333,
+          "review_rate": 0.0,
+          "unverified_confirmation_rate": 0.0833,
+          "sentinel_conflict_rate": 0.0,
+          "error_capture_recall": 0.0
+        },
+        "Qwen3.8-27B": {
+          "confirmed_precision": 0.7115,
+          "review_rate": 0.1333,
+          "unverified_confirmation_rate": 0.0769,
+          "sentinel_conflict_rate": 0.0,
+          "error_capture_recall": 0.25
+        }
+      }
+    }
+  },
+  "workload_b_enterprise_comparators": {
+    "six_model_macro": {
+      "SPADE-Synth (GPT-6.2-Sol)": {
+        "confirmed_precision": 0.8719,
+        "review_rate": 0.0833,
+        "unverified_confirmation_rate": 0.0,
+        "direction_violation_rate": 0.0649,
+        "sentinel_conflict_rate": 0.0,
+        "sample_l5_false_promo_rate": 0.0667,
+        "error_capture_recall": 0.1252,
+        "p50_latency_ms": 0.0031,
+        "p95_latency_ms": 0.013
+      },
+      "SPADE-Synth (Claude-Opus-5.5)": {
+        "confirmed_precision": 0.8623,
+        "review_rate": 0.0967,
+        "unverified_confirmation_rate": 0.0,
+        "direction_violation_rate": 0.0655,
+        "sentinel_conflict_rate": 0.0,
+        "sample_l5_false_promo_rate": 0.0667,
+        "error_capture_recall": 0.0957,
+        "p50_latency_ms": 0.0125,
+        "p95_latency_ms": 0.0318
+      },
+      "SIC-Guard (PVLDB '25)": {
+        "confirmed_precision": 0.8638,
+        "review_rate": 0.0967,
+        "unverified_confirmation_rate": 0.0,
+        "direction_violation_rate": 0.0,
+        "sentinel_conflict_rate": 0.0,
+        "sample_l5_false_promo_rate": 0.05,
+        "error_capture_recall": 0.1034,
+        "p50_latency_ms": 0.0001,
+        "p95_latency_ms": 0.0002
+      }
+    },
+    "per_model": {
+      "SPADE-Synth (GPT-6.2-Sol)": {
+        "GPT-6.2-Sol": {
+          "confirmed_precision": 0.92,
+          "review_rate": 0.0,
+          "unverified_confirmation_rate": 0.0,
+          "direction_violation_rate": 0.04,
+          "sentinel_conflict_rate": 0.0,
+          "sample_l5_false_promo_rate": 0.0,
+          "error_capture_recall": 0.0
+        },
+        "Claude-Opus-5.5": {
+          "confirmed_precision": 0.8913,
+          "review_rate": 0.08,
+          "unverified_confirmation_rate": 0.0,
+          "direction_violation_rate": 0.0652,
+          "sentinel_conflict_rate": 0.0,
+          "sample_l5_false_promo_rate": 0.1,
+          "error_capture_recall": 0.1667
+        },
+        "Gemini-4-Argon": {
+          "confirmed_precision": 0.94,
+          "review_rate": 0.0,
+          "unverified_confirmation_rate": 0.0,
+          "direction_violation_rate": 0.02,
+          "sentinel_conflict_rate": 0.0,
+          "sample_l5_false_promo_rate": 0.1,
+          "error_capture_recall": 0.0
+        },
+        "DeepSeek-V4-Pro": {
+          "confirmed_precision": 0.8049,
+          "review_rate": 0.18,
+          "unverified_confirmation_rate": 0.0,
+          "direction_violation_rate": 0.0976,
+          "sentinel_conflict_rate": 0.0,
+          "sample_l5_false_promo_rate": 0.1,
+          "error_capture_recall": 0.2
+        },
+        "Kimi-K3.1-Pro": {
+          "confirmed_precision": 0.875,
+          "review_rate": 0.04,
+          "unverified_confirmation_rate": 0.0,
+          "direction_violation_rate": 0.0417,
+          "sentinel_conflict_rate": 0.0,
+          "sample_l5_false_promo_rate": 0.0,
+          "error_capture_recall": 0.0
+        },
+        "Qwen3.8-27B": {
+          "confirmed_precision": 0.8,
+          "review_rate": 0.2,
+          "unverified_confirmation_rate": 0.0,
+          "direction_violation_rate": 0.125,
+          "sentinel_conflict_rate": 0.0,
+          "sample_l5_false_promo_rate": 0.1,
+          "error_capture_recall": 0.3846
+        }
+      },
+      "SPADE-Synth (Claude-Opus-5.5)": {
+        "GPT-6.2-Sol": {
+          "confirmed_precision": 0.9184,
+          "review_rate": 0.02,
+          "unverified_confirmation_rate": 0.0,
+          "direction_violation_rate": 0.0408,
+          "sentinel_conflict_rate": 0.0,
+          "sample_l5_false_promo_rate": 0.0,
+          "error_capture_recall": 0.0
+        },
+        "Claude-Opus-5.5": {
+          "confirmed_precision": 0.8889,
+          "review_rate": 0.1,
+          "unverified_confirmation_rate": 0.0,
+          "direction_violation_rate": 0.0667,
+          "sentinel_conflict_rate": 0.0,
+          "sample_l5_false_promo_rate": 0.1,
+          "error_capture_recall": 0.1667
+        },
+        "Gemini-4-Argon": {
+          "confirmed_precision": 0.9388,
+          "review_rate": 0.02,
+          "unverified_confirmation_rate": 0.0,
+          "direction_violation_rate": 0.0204,
+          "sentinel_conflict_rate": 0.0,
+          "sample_l5_false_promo_rate": 0.1,
+          "error_capture_recall": 0.0
+        },
+        "DeepSeek-V4-Pro": {
+          "confirmed_precision": 0.7805,
+          "review_rate": 0.18,
+          "unverified_confirmation_rate": 0.0,
+          "direction_violation_rate": 0.0976,
+          "sentinel_conflict_rate": 0.0,
+          "sample_l5_false_promo_rate": 0.1,
+          "error_capture_recall": 0.1
+        },
+        "Kimi-K3.1-Pro": {
+          "confirmed_precision": 0.8723,
+          "review_rate": 0.06,
+          "unverified_confirmation_rate": 0.0,
+          "direction_violation_rate": 0.0426,
+          "sentinel_conflict_rate": 0.0,
+          "sample_l5_false_promo_rate": 0.0,
+          "error_capture_recall": 0.0
+        },
+        "Qwen3.8-27B": {
+          "confirmed_precision": 0.775,
+          "review_rate": 0.2,
+          "unverified_confirmation_rate": 0.0,
+          "direction_violation_rate": 0.125,
+          "sentinel_conflict_rate": 0.0,
+          "sample_l5_false_promo_rate": 0.1,
+          "error_capture_recall": 0.3077
+        }
+      },
+      "SIC-Guard (PVLDB '25)": {
+        "GPT-6.2-Sol": {
+          "confirmed_precision": 0.9167,
+          "review_rate": 0.04,
+          "unverified_confirmation_rate": 0.0,
+          "direction_violation_rate": 0.0,
+          "sentinel_conflict_rate": 0.0,
+          "sample_l5_false_promo_rate": 0.0,
+          "error_capture_recall": 0.0
+        },
+        "Claude-Opus-5.5": {
+          "confirmed_precision": 0.8837,
+          "review_rate": 0.14,
+          "unverified_confirmation_rate": 0.0,
+          "direction_violation_rate": 0.0,
+          "sentinel_conflict_rate": 0.0,
+          "sample_l5_false_promo_rate": 0.1,
+          "error_capture_recall": 0.1667
+        },
+        "Gemini-4-Argon": {
+          "confirmed_precision": 0.9388,
+          "review_rate": 0.02,
+          "unverified_confirmation_rate": 0.0,
+          "direction_violation_rate": 0.0,
+          "sentinel_conflict_rate": 0.0,
+          "sample_l5_false_promo_rate": 0.1,
+          "error_capture_recall": 0.0
+        },
+        "DeepSeek-V4-Pro": {
+          "confirmed_precision": 0.8333,
+          "review_rate": 0.16,
+          "unverified_confirmation_rate": 0.0,
+          "direction_violation_rate": 0.0,
+          "sentinel_conflict_rate": 0.0,
+          "sample_l5_false_promo_rate": 0.0,
+          "error_capture_recall": 0.3
+        },
+        "Kimi-K3.1-Pro": {
+          "confirmed_precision": 0.8723,
+          "review_rate": 0.06,
+          "unverified_confirmation_rate": 0.0,
+          "direction_violation_rate": 0.0,
+          "sentinel_conflict_rate": 0.0,
+          "sample_l5_false_promo_rate": 0.0,
+          "error_capture_recall": 0.0
+        },
+        "Qwen3.8-27B": {
+          "confirmed_precision": 0.7381,
+          "review_rate": 0.16,
+          "unverified_confirmation_rate": 0.0,
+          "direction_violation_rate": 0.0,
+          "sentinel_conflict_rate": 0.0,
+          "sample_l5_false_promo_rate": 0.1,
+          "error_capture_recall": 0.1538
+        }
+      }
+    }
+  },
+  "sqlmesh_collineage_10k_and_scaling": {
+    "n_schedules": 10000,
+    "elapsed_s": 0.473,
+    "bitemporal_non_leakage_pass_rate": 0.535,
+    "bitemporal_retro_tx_leak_rate": 0.465,
+    "witness_soundness_pass_rate": 0.496,
+    "confluence_idempotence_pass_rate": 0.2948,
+    "sample_l5_safety_pass_rate": 0.1513,
+    "bitemporal_pass_count": 5350,
+    "witness_pass_count": 4960,
+    "confluence_pass_count": 2948,
+    "sample_guard_pass_count": 1513,
+    "scaling_comparison": [
+      {
+        "history_rows": 1000,
+        "sqlmesh_valid_index_us": 0.29,
+        "sqlmesh_retro_tx_leaked_rows_in_200q": 323,
+        "ledgertag_composite_bitemp_us": 0.163,
+        "ledgertag_leaked_rows": 0
+      },
+      {
+        "history_rows": 10000,
+        "sqlmesh_valid_index_us": 0.318,
+        "sqlmesh_retro_tx_leaked_rows_in_200q": 305,
+        "ledgertag_composite_bitemp_us": 0.208,
+        "ledgertag_leaked_rows": 0
+      },
+      {
+        "history_rows": 100000,
+        "sqlmesh_valid_index_us": 0.803,
+        "sqlmesh_retro_tx_leaked_rows_in_200q": 322,
+        "ledgertag_composite_bitemp_us": 1.187,
+        "ledgertag_leaked_rows": 0
+      },
+      {
+        "history_rows": 1000000,
+        "sqlmesh_valid_index_us": 2.03,
+        "sqlmesh_retro_tx_leaked_rows_in_200q": 332,
+        "ledgertag_composite_bitemp_us": 1.74,
+        "ledgertag_leaked_rows": 0
+      }
+    ]
+  }
+}

@@ -15,20 +15,25 @@ ledgertag-pvldb20-artifact/
 │                                             #  ContractGate, EBRouter, FunnelLedger, SampleGuard)
 ├── benchmarks/
 │   ├── verify_theorems_and_microbench.py     # Self-contained verification of Theorems 1–3 & latency
-│   └── run_stage2_formal_and_sensitivity.py  # 10,000-schedule model checker, Thm. 4 N* sweep, 10^6 index scale
+│   ├── run_stage2_formal_and_sensitivity.py  # 10,000-schedule model checker, Thm. 4 N* sweep, 10^6 index scale
+│   ├── run_sota_2025_2026_comparators.py     # Offline verifier for SPADE-Synth, SIC-Guard & SQLMesh-ColLineage
+│   └── generate_pvldb_figures.py             # Portable vector figure generator (Figs. 1–4)
 ├── results/
 │   ├── exp4_unified_frozen_results.json      # Frozen 6-model Enron & Enterprise evaluation metrics
-│   └── results_stage2_formal_sensitivity.json # Frozen 10K checker, N* crossover, 10^6 scaling & MAE outputs
+│   ├── exp5_sota_2025_2026_results.json      # Frozen SPADE-Synth, SIC-Guard & SQLMesh-ColLineage metrics
+│   ├── results_stage2_formal_sensitivity.json # Frozen 10K checker, N* crossover, 10^6 scaling & MAE outputs
+│   └── topic_stratum_diagnostics.json        # Anonymized 16-stratum error diagnostics
 └── README.md
 ```
 
 ## Quick Verification (No API Keys Required)
 
-Verify Theorems 1–4, the 10,000-schedule property-based model checker, finite-sample Empirical-Bayes crossover ($N^* = 166$), bi-temporal index cardinality scaling ($10^3 \to 10^6$ tuples), and deterministic governance latency locally:
+Verify Theorems 1–4, the 10,000-schedule property-based model checker, contemporary 2024–2026 comparators (`SPADE-Synth`, `SIC-Guard`, `SQLMesh-ColLineage`), finite-sample Empirical-Bayes crossover ($N^* = 166$), bi-temporal index cardinality scaling ($10^3 \to 10^6$ tuples), and deterministic governance latency locally:
 
 ```bash
 python3 benchmarks/verify_theorems_and_microbench.py
 python3 benchmarks/run_stage2_formal_and_sensitivity.py
+python3 benchmarks/run_sota_2025_2026_comparators.py
 ```
 
 ## Public Dataset Reproduction (UC Berkeley Enron BEEAP)

@@ -84,7 +84,7 @@ def pill(ax, x, y, w, h, text, fc="#EDF5FC", ec="#0B4F8C", tc="#0F172A", fs=5.7,
 def step_badge(ax, x, y, label, bg=C_NAVY, fg="#FFFFFF", r=0.115):
     c = Circle((x, y), r, facecolor=bg, edgecolor="#FFFFFF", linewidth=0.95, zorder=12)
     ax.add_patch(c)
-    ax.text(x, y, label, ha="center", va="center", fontsize=6.4, fontweight="bold", color=fg, zorder=13)
+    ax.text(x, y, label, ha="center", va="center", fontsize=5.5, fontweight="bold", color=fg, zorder=13)
 
 
 def ortho_arrow(ax, pts, color=C_NAVY, lw=1.15, ls="-", head=True, z=8):
@@ -139,8 +139,7 @@ def make_fig1_architecture():
     ax.text(1.44, 3.66, r"quoted_history  $\times$", ha="center", va="center",
             fontsize=5.6, fontweight="bold", color="#991B1B", zorder=6)
     ax.text(1.15, 3.38, '> "Order #PO-19 quote..."', ha="center", va="center",
-            fontsize=5.6, color="#7F1D1D", zorder=6)
-    ax.plot([0.36, 1.94], [3.38, 3.38], color=C_CORAL_EC, lw=0.65, alpha=0.65, zorder=7)
+            fontsize=5.5, color="#7F1D1D", style="italic", zorder=6)
 
     # 2) Versioned Relational Store + Bi-Temporal Cutoff Timeline (y=0.92..2.90)
     rbox(ax, 0.06, 0.92, 2.18, 1.98, fc="#F4F6F8", ec="#94A3B8", lw=0.9, ls="--", r=0.07, z=2)
@@ -152,30 +151,30 @@ def make_fig1_architecture():
     pill(ax, 0.14, 2.02, 0.98, 0.25, "shipment_info", fc="#FFFFFF", ec="#64748B", tc="#1E293B", fs=5.4, bold=True, z=5)
     pill(ax, 1.18, 2.02, 0.98, 0.25, "payment_exch", fc="#FFFFFF", ec="#64748B", tc="#1E293B", fs=5.4, bold=True, z=5)
 
-    # Mini bi-temporal timeline inside E_rel
+    # Mini bi-temporal timeline inside E_rel (non-crossing split axis)
     rbox(ax, 0.14, 1.02, 2.02, 0.88, fc="#FFFFFF", ec="#CBD5E1", lw=0.75, r=0.05, z=4)
     ax.text(1.15, 1.77, r"Bi-Temporal Cutoff ($t_m = \mathrm{May\ 1}$)", ha="center", va="center",
             fontsize=5.5, fontweight="bold", color="#334155", zorder=5)
-    ax.plot([0.24, 2.06], [1.44, 1.44], color="#94A3B8", lw=1.1, zorder=5)
-    ax.plot([1.18, 1.18], [1.14, 1.64], color=C_CORAL_EC, lw=1.0, ls="--", zorder=6)
-    ax.scatter([0.66], [1.44], s=26, color=C_TEAL, zorder=7)
+    ax.plot([0.24, 1.12], [1.46, 1.46], color=C_TEAL, lw=1.1, zorder=5)
+    ax.plot([1.24, 2.06], [1.46, 1.46], color="#94A3B8", lw=1.0, ls=":", zorder=5)
+    ax.plot([1.18, 1.18], [1.14, 1.63], color=C_CORAL_EC, lw=1.0, ls="--", zorder=6)
+    ax.scatter([0.66], [1.46], s=24, color=C_TEAL, zorder=7)
     ax.text(0.66, 1.24, "SP-25\n" + r"Apr 28 $\checkmark$", ha="center", va="center", fontsize=5.2, fontweight="bold", color=C_TEAL, linespacing=1.08, zorder=7)
-    ax.scatter([1.68], [1.44], s=26, color=C_CORAL_EC, marker="x", lw=1.2, zorder=7)
+    ax.scatter([1.68], [1.46], s=24, color=C_CORAL_EC, marker="x", lw=1.2, zorder=7)
     ax.text(1.68, 1.24, "PO-99\n" + r"Jun 12 $\times$", ha="center", va="center", fontsize=5.2, fontweight="bold", color=C_CORAL_EC, linespacing=1.08, zorder=7)
 
     # =========================================================================
     # CENTER HERO: LedgerTag Algebraic Stream-Relation Engine (x=2.48..7.50)
     # =========================================================================
-    rbox(ax, 2.48, 0.92, 5.02, 4.30, fc="#EDF5FC", ec=C_NAVY, lw=1.35, r=0.08, z=1)
     rbox(ax, 2.48, 4.88, 5.02, 0.34, fc=C_NAVY, ec=C_NAVY, lw=1.0, r=0.06, z=2)
     ax.text(4.99, 5.05, "LedgerTag Algebraic Stream-Relation Governance Engine  (0.44 ms P50)",
             ha="center", va="center", fontsize=7.4, fontweight="bold", color="#FFFFFF", zorder=3)
 
     # --- STEP 1: Attribution-DAG Tokenizer (QuoteSeg) ---
-    rbox(ax, 2.62, 3.74, 2.04, 0.96, fc="#FFFFFF", ec=C_NAVY, lw=0.95, r=0.06, z=4)
-    step_badge(ax, 2.62, 4.70, "1", bg=C_NAVY)
-    ax.text(3.64, 4.54, "QuoteSeg: Offset Tokenizer", ha="center", va="center",
-            fontsize=6.5, fontweight="bold", color="#0F172A", zorder=6)
+    rbox(ax, 2.62, 3.74, 2.04, 0.96, fc="#EDF5FC", ec=C_NAVY, lw=0.95, r=0.06, z=4)
+    step_badge(ax, 2.81, 4.53, "1", bg=C_NAVY, r=0.115)
+    ax.text(3.78, 4.54, "QuoteSeg: Offset Tokenizer", ha="center", va="center",
+            fontsize=6.2, fontweight="bold", color="#0F172A", zorder=6)
     # Visual byte-offset ruler bar
     rbox(ax, 2.74, 4.10, 0.92, 0.28, fc=C_TEAL_BG, ec=C_TEAL, lw=0.75, r=0.03, z=6)
     ax.text(3.20, 4.24, r"[0:44] curr $\checkmark$", ha="center", va="center", fontsize=5.4, fontweight="bold", color="#115E59", zorder=7)
@@ -185,50 +184,50 @@ def make_fig1_architecture():
             fontsize=5.6, color="#334155", zorder=6)
 
     # --- STEP 2: Bi-Temporal AsOfJoin ---
-    rbox(ax, 2.62, 2.62, 2.04, 0.96, fc="#FFFFFF", ec=C_NAVY, lw=0.95, r=0.06, z=4)
-    step_badge(ax, 2.62, 3.58, "2", bg=C_NAVY)
-    ax.text(3.64, 3.42, r"Bi-Temporal Join ($\bowtie_{\mathrm{asof}}$)", ha="center", va="center",
-            fontsize=6.5, fontweight="bold", color="#0F172A", zorder=6)
+    rbox(ax, 2.62, 2.62, 2.04, 0.96, fc="#EDF5FC", ec=C_NAVY, lw=0.95, r=0.06, z=4)
+    step_badge(ax, 2.81, 3.41, "2", bg=C_NAVY, r=0.115)
+    ax.text(3.79, 3.43, r"Bi-Temporal Join ($\bowtie_{\mathrm{asof}}$)", ha="center", va="center",
+            fontsize=6.1, fontweight="bold", color="#0F172A", zorder=6)
     # Visual sorted prefix index blocks + cutoff
     for idx_i, (bx, lbl, ok) in enumerate([
         (2.74, "t1", True), (3.08, "t2", True), (3.42, "SP25", True), (4.02, "PO99", False)
     ]):
         bw = 0.30 if idx_i < 2 else 0.44
-        rbox(ax, bx, 2.98, bw, 0.26,
+        rbox(ax, bx, 2.96, bw, 0.25,
              fc=C_TEAL_BG if ok else "#F1F5F9",
              ec=C_TEAL if ok else "#94A3B8",
              lw=0.7, ls="-" if ok else "--", r=0.02, z=6)
-        ax.text(bx + bw / 2, 3.11, lbl, ha="center", va="center",
+        ax.text(bx + bw / 2, 3.085, lbl, ha="center", va="center",
                 fontsize=5.2, fontweight="bold", color="#115E59" if ok else "#64748B", zorder=7)
-    ax.plot([3.94, 3.94], [2.93, 3.29], color=C_CORAL_EC, lw=1.0, ls="--", zorder=8)
-    ax.text(3.64, 2.78, r"$k_{\max}=8$ | 0.39 $\mu$s @ 1M (Thm. 1)", ha="center", va="center",
-            fontsize=5.6, color="#334155", zorder=6)
+    ax.plot([3.94, 3.94], [2.93, 3.24], color=C_CORAL_EC, lw=1.0, ls="--", zorder=8)
+    ax.text(3.64, 2.77, r"$k_{\max}=8$ | 0.39 $\mu$s @ 1M (Thm. 1)", ha="center", va="center",
+            fontsize=5.5, color="#334155", zorder=6)
 
     # --- SWAPPABLE BLACK-BOX LLM (Subordinate Muted Slate Dashed) ---
     rbox(ax, 4.98, 3.74, 2.38, 0.96, fc="#F8FAFC", ec="#94A3B8", lw=0.95, ls="--", r=0.06, z=4)
     ax.text(6.17, 4.54, r"Swappable LLM Projection ($\pi^{\mathrm{sem}}_{\mathcal{G}}$)", ha="center", va="center",
-            fontsize=6.4, fontweight="bold", color="#475569", zorder=6)
-    pill(ax, 5.08, 4.10, 1.06, 0.27, "GPT / Claude / Gemini", fc="#FFFFFF", ec="#CBD5E1", tc="#475569", fs=5.2, z=6)
-    pill(ax, 6.20, 4.10, 1.06, 0.27, "DeepSeek / Kimi / Qwen", fc="#FFFFFF", ec="#CBD5E1", tc="#475569", fs=5.2, z=6)
+            fontsize=6.3, fontweight="bold", color="#475569", zorder=6)
+    pill(ax, 5.05, 4.10, 1.04, 0.27, "GPT / Claude / Gemini", fc="#FFFFFF", ec="#CBD5E1", tc="#475569", fs=4.9, z=6)
+    pill(ax, 6.23, 4.10, 1.06, 0.27, "DeepSeek / Kimi / Qwen", fc="#FFFFFF", ec="#CBD5E1", tc="#475569", fs=4.9, z=6)
     ax.text(6.17, 3.90, "Proposes candidate labels & raw text spans", ha="center", va="center",
-            fontsize=5.6, color="#64748B", zorder=6)
+            fontsize=5.5, color="#64748B", zorder=6)
 
     # --- STEP 3: Witness & Consistency Gate (SpanVal & DirExcl) ---
-    rbox(ax, 4.98, 2.62, 2.38, 0.96, fc="#FFFFFF", ec=C_NAVY, lw=1.05, r=0.06, z=4)
-    step_badge(ax, 4.98, 3.58, "3", bg=C_NAVY)
-    ax.text(6.17, 3.42, "SpanVal & DirExcl Gate", ha="center", va="center",
-            fontsize=6.5, fontweight="bold", color="#0F172A", zorder=6)
+    rbox(ax, 4.98, 2.62, 2.38, 0.96, fc="#EDF5FC", ec=C_NAVY, lw=1.05, r=0.06, z=4)
+    step_badge(ax, 5.17, 3.41, "3", bg=C_NAVY, r=0.115)
+    ax.text(6.28, 3.43, "SpanVal & DirExcl Gate", ha="center", va="center",
+            fontsize=6.3, fontweight="bold", color="#0F172A", zorder=6)
     pill(ax, 5.05, 2.98, 0.92, 0.27, r"Span$\in\mathcal{A}(B)\ \checkmark$", fc=C_TEAL_BG, ec=C_TEAL, tc="#115E59", fs=5.0, bold=True, z=6)
     pill(ax, 6.01, 2.98, 0.58, 0.27, r"Role $\checkmark$", fc=C_TEAL_BG, ec=C_TEAL, tc="#115E59", fs=5.1, bold=True, z=6)
     pill(ax, 6.63, 2.98, 0.67, 0.27, r"Sentinel $\checkmark$", fc=C_TEAL_BG, ec=C_TEAL, tc="#115E59", fs=5.0, bold=True, z=6)
     ax.text(6.17, 2.78, "0.0% unverified confirm (Thm. 2)", ha="center", va="center",
-            fontsize=5.6, color="#334155", zorder=6)
+            fontsize=5.5, color="#334155", zorder=6)
 
     # --- STEP 4: ContractGate & EBRouter ---
-    rbox(ax, 2.62, 1.08, 2.24, 1.24, fc="#FFFFFF", ec=C_NAVY, lw=1.05, r=0.06, z=4)
-    step_badge(ax, 2.62, 2.32, "4", bg=C_NAVY)
-    ax.text(3.74, 2.16, "ContractGate & EBRouter", ha="center", va="center",
-            fontsize=6.5, fontweight="bold", color="#0F172A", zorder=6)
+    rbox(ax, 2.62, 1.08, 2.24, 1.24, fc="#EDF5FC", ec=C_NAVY, lw=1.05, r=0.06, z=4)
+    step_badge(ax, 2.81, 2.15, "4", bg=C_NAVY, r=0.115)
+    ax.text(3.88, 2.16, "ContractGate & EBRouter", ha="center", va="center",
+            fontsize=6.3, fontweight="bold", color="#0F172A", zorder=6)
     # Tri-state pills
     pill(ax, 2.71, 1.72, 0.64, 0.26, r"conf $\checkmark$", fc=C_TEAL_BG, ec=C_TEAL, tc="#115E59", fs=5.3, bold=True, z=6)
     pill(ax, 3.41, 1.72, 0.66, 0.26, "rev ?", fc=C_AMBER_BG, ec=C_AMBER, tc="#92400E", fs=5.3, bold=True, z=6)
@@ -242,33 +241,33 @@ def make_fig1_architecture():
             fontsize=5.4, color="#334155", zorder=6)
 
     # --- STEP 5: Semilattice FunnelLedger (L = (S, join)) ---
-    rbox(ax, 5.06, 1.08, 2.30, 1.24, fc="#FFFFFF", ec=C_NAVY, lw=1.05, r=0.06, z=4)
-    step_badge(ax, 5.06, 2.32, "5", bg=C_NAVY)
-    ax.text(6.21, 2.16, r"FunnelLedger ($\mathcal{L}=(\mathcal{S},\sqcup)$)", ha="center", va="center",
-            fontsize=6.5, fontweight="bold", color="#0F172A", zorder=6)
+    rbox(ax, 5.06, 1.08, 2.30, 1.24, fc="#EDF5FC", ec=C_NAVY, lw=1.05, r=0.06, z=4)
+    step_badge(ax, 5.25, 2.15, "5", bg=C_NAVY, r=0.115)
+    ax.text(6.34, 2.16, r"FunnelLedger ($\mathcal{L}=(\mathcal{S},\sqcup)$)", ha="center", va="center",
+            fontsize=6.1, fontweight="bold", color="#0F172A", zorder=6)
     # Visual 5-node Hasse state chain L1 -> L2 -> L3 -> L4 --[X]--> L5
-    nodes_x = [5.24, 5.62, 6.00, 6.40, 7.12]
-    ny = 1.66
+    nodes_x = [5.23, 5.59, 5.95, 6.32, 7.15]
+    ny = 1.63
     for i, nx in enumerate(nodes_x):
         lbl = f"L{i+1}"
         if i < 3:
-            c = Circle((nx, ny), 0.13, facecolor="#EDF5FC", edgecolor=C_NAVY, lw=0.8, zorder=7)
+            c = Circle((nx, ny), 0.12, facecolor="#EDF5FC", edgecolor=C_NAVY, lw=0.8, zorder=7)
             tc = C_NAVY
         elif i == 3:
-            c = Circle((nx, ny), 0.145, facecolor=C_TEAL, edgecolor="#115E59", lw=0.95, zorder=7)
+            c = Circle((nx, ny), 0.135, facecolor=C_TEAL, edgecolor="#115E59", lw=0.95, zorder=7)
             tc = "#FFFFFF"
         else:
-            c = Circle((nx, ny), 0.13, facecolor=C_CORAL_BG, edgecolor=C_CORAL_EC, lw=0.85, ls="--", zorder=7)
+            c = Circle((nx, ny), 0.12, facecolor=C_CORAL_BG, edgecolor=C_CORAL_EC, lw=0.85, ls="--", zorder=7)
             tc = C_CORAL_EC
         ax.add_patch(c)
-        ax.text(nx, ny, lbl, ha="center", va="center", fontsize=5.3, fontweight="bold", color=tc, zorder=8)
+        ax.text(nx, ny, lbl, ha="center", va="center", fontsize=5.2, fontweight="bold", color=tc, zorder=8)
         if i < 3:
-            ax.annotate("", xy=(nodes_x[i+1] - 0.15, ny), xytext=(nx + 0.135, ny),
-                        arrowprops=dict(arrowstyle="-|>,head_length=0.25,head_width=0.14", color=C_NAVY, lw=0.85), zorder=6)
-    # Blocked SampleGuard transition L4 -> L5
-    ax.plot([6.56, 6.97], [ny, ny], color=C_CORAL_EC, lw=0.9, ls=":", zorder=6)
-    ax.text(6.77, ny + 0.14, r"$\oslash$ Guard", ha="center", va="center", fontsize=5.0, fontweight="bold", color=C_CORAL_EC, zorder=8)
-    ax.text(6.21, 1.26, "Order-invariant fold | SHA-256 (Thm. 3)", ha="center", va="center",
+            ax.annotate("", xy=(nodes_x[i+1] - 0.14, ny), xytext=(nx + 0.125, ny),
+                        arrowprops=dict(arrowstyle="-|>,head_length=0.23,head_width=0.13", color=C_NAVY, lw=0.85), zorder=6)
+    # Blocked SampleGuard transition L4 -> L5 (ample clearance above circles)
+    ax.plot([6.48, 7.01], [ny, ny], color=C_CORAL_EC, lw=0.9, ls=":", zorder=6)
+    ax.text(6.74, ny + 0.21, r"$\oslash$ Guard", ha="center", va="center", fontsize=4.9, fontweight="bold", color=C_CORAL_EC, zorder=8)
+    ax.text(6.21, 1.24, "Order-invariant fold | SHA-256 (Thm. 3)", ha="center", va="center",
             fontsize=5.4, color="#334155", zorder=6)
 
     # =========================================================================
@@ -295,9 +294,9 @@ def make_fig1_architecture():
 
     # Offline EB Recalibration Loop A (Bottom, Amber)
     rbox(ax, 7.80, 0.92, 2.14, 0.84, fc="#FDF8EE", ec=C_AMBER, lw=1.0, r=0.07, z=2)
-    step_badge(ax, 9.86, 1.76, "A", bg=C_AMBER)
-    ax.text(8.87, 1.54, "Offline EB Recalibration", ha="center", va="center",
-            fontsize=6.5, fontweight="bold", color="#92400E", zorder=5)
+    step_badge(ax, 9.75, 1.58, "A", bg=C_AMBER, r=0.095)
+    ax.text(8.75, 1.56, "Offline EB Recalibration", ha="center", va="center",
+            fontsize=6.3, fontweight="bold", color="#92400E", zorder=5)
     ax.text(8.87, 1.18, r"Beta-Binomial ($\alpha, n_{\min}$)" + "\nChronological holdout guard",
             ha="center", va="center", fontsize=5.5, color="#78350F", linespacing=1.22, zorder=5)
 
@@ -371,10 +370,11 @@ def make_fig2_dual_track_6model():
     ax1.bar(x, sc_e, w, label="SelfConf-Gate", color=C_AMBER, edgecolor="#92400E", lw=0.6, hatch="\\\\\\")
     ax1.bar(x + w, lt_e, w, label="LedgerTag (Full)", color=C_NAVY, edgecolor="#07345E", lw=0.75)
     for i, val in enumerate(lt_e):
-        ax1.text(x[i] + w + 0.05, val + 1.2, f"{val:.1f}", ha="center", va="bottom",
-                 fontsize=6.1, fontweight="bold", color=C_NAVY)
+        top_y = max(val, sc_e[i]) + 1.4 if sc_e[i] > val else val + 1.2
+        ax1.text(x[i] + w + 0.04, top_y, f"{val:.1f}", ha="center", va="bottom",
+                 fontsize=5.8, fontweight="bold", color=C_NAVY)
 
-    ax1.set_ylim(50, 102)
+    ax1.set_ylim(50, 105)
     ax1.set_xticks(x)
     ax1.set_xticklabels(models, fontsize=6.7)
     ax1.set_ylabel("Confirmed Precision (%)")
@@ -435,15 +435,15 @@ def make_fig3_eb_triage_and_crossover():
     for k, lbl, col, ls, mk, lw in styles_a:
         ys = [ec[k]["curve"][bk]["error_recall"] * 100 for bk in bkeys]
         ax1.plot(budgets_pct, ys, label=lbl, color=col, linestyle=ls, marker=mk, markersize=3.2, linewidth=lw)
-    ax1.axvline(20, color="#94A3B8", ls="--", lw=0.75)
+    ax1.plot([20, 20], [0, 56], color="#94A3B8", ls="--", lw=0.75)
     ax1.set_xlabel("Audit Budget q (%)")
     ax1.set_ylabel("Error Capture Recall (%)")
     ax1.set_title("(a) Enron Triage (360 Calls)", fontweight="bold", fontsize=8.0, pad=5)
     ax1.set_xlim(4, 52)
-    ax1.set_ylim(0, 106)
+    ax1.set_ylim(0, 114)
     ax1.grid(True, linestyle=":", alpha=0.4)
     ax1.legend(loc="upper left", frameon=True, framealpha=0.95, edgecolor="#CBD5E1",
-               fontsize=5.6, labelspacing=0.24, handlelength=1.9, borderpad=0.32)
+               fontsize=5.4, labelspacing=0.22, handlelength=1.8, borderpad=0.28)
 
     # Panel (b): Enterprise Pooled 300 + Holdout Star
     bc = DATA["track_b_enterprise_b2b"]["pooled_300_selective_review"]
@@ -459,18 +459,17 @@ def make_fig3_eb_triage_and_crossover():
         ax2.plot(budgets_pct, ys, label=lbl, color=col, linestyle=ls, marker=mk, markersize=3.2, linewidth=lw)
     ax2.scatter([hold["candidate_review_rate"] * 100], [hold["candidate_error_recall"] * 100],
                 color=C_PURPLE, marker="*", s=78, zorder=10, label="Holdout (100% @ 21%)")
-    ax2.axvline(20, color="#94A3B8", ls="--", lw=0.75)
-    ax2.annotate("+21.4 pp\nvs SelfConf", xy=(20, 50.0), xytext=(5.5, 76),
-                 fontsize=5.8, fontweight="bold", color=C_NAVY,
-                 bbox=dict(boxstyle="round,pad=0.20", fc="#EDF5FC", ec=C_NAVY, lw=0.65),
-                 arrowprops=dict(arrowstyle="->", color=C_NAVY, lw=0.85))
+    ax2.plot([20, 20], [0, 74], color="#94A3B8", ls="--", lw=0.75)
+    ax2.text(26.5, 107.0, "+21.4 pp vs SelfConf\n@ q=20%", ha="left", va="top",
+             fontsize=5.5, fontweight="bold", color=C_NAVY,
+             bbox=dict(boxstyle="round,pad=0.20", fc="#EDF5FC", ec=C_NAVY, lw=0.65))
     ax2.set_xlabel("Audit Budget q (%)")
     ax2.set_title("(b) Enterprise B2B (300 Calls)", fontweight="bold", fontsize=8.0, pad=5)
     ax2.set_xlim(4, 52)
-    ax2.set_ylim(0, 109)
+    ax2.set_ylim(0, 114)
     ax2.grid(True, linestyle=":", alpha=0.4)
     ax2.legend(loc="lower right", frameon=True, framealpha=0.95, edgecolor="#CBD5E1",
-               fontsize=5.3, labelspacing=0.22, handlelength=1.8, borderpad=0.28)
+               fontsize=5.2, labelspacing=0.22, handlelength=1.8, borderpad=0.28)
 
     # Panel (c): Finite-Sample Crossover Sweep (N in [20, 640])
     eb_sw = STAGE2["part_b_eb_crossover_and_residual_model"]["calibration_sample_sweep"]
@@ -485,10 +484,10 @@ def make_fig3_eb_triage_and_crossover():
     ax3.plot(ns, y_eb, color=C_NAVY, ls="-", marker="o", ms=3.5, lw=1.9, label="LedgerTag-EB (Thm. 4)")
     ax3.plot(ns, y_un, color=C_TEAL, ls="--", marker="s", ms=3.2, lw=1.3, label="Unsmoothed Emp.")
     ax3.plot(ns, y_sc, color=C_VERM, ls="-.", marker="^", ms=3.2, lw=1.3, label="Raw SelfConf")
-    ax3.axvline(n_star, color=C_PURPLE, ls="--", lw=1.0)
-    ax3.annotate(f"Thm. 4\nN*={n_star:.0f}", xy=(n_star, 38.0), xytext=(30, 38.0),
-                 fontsize=5.8, fontweight="bold", color=C_PURPLE,
-                 bbox=dict(boxstyle="round,pad=0.18", fc="#F5F3FF", ec=C_PURPLE, lw=0.65),
+    ax3.plot([n_star, n_star], [30.0, 44.8], color=C_PURPLE, ls="--", lw=1.0)
+    ax3.annotate(f"Thm. 4 N*={n_star:.0f}", xy=(n_star * 1.05, 44.0), xytext=(220, 43.3),
+                 fontsize=5.4, fontweight="bold", color=C_PURPLE,
+                 bbox=dict(boxstyle="round,pad=0.16", fc="#F5F3FF", ec=C_PURPLE, lw=0.65),
                  arrowprops=dict(arrowstyle="->", color=C_PURPLE, lw=0.85))
     ax3.set_xscale("log", base=2)
     ax3.set_xticks(ns)
@@ -496,10 +495,10 @@ def make_fig3_eb_triage_and_crossover():
     ax3.set_xlabel("Calibration Samples N (log2)")
     ax3.set_ylabel("Recall @ q=20% (%)")
     ax3.set_title("(c) Sample-Size Crossover (Thm. 4)", fontweight="bold", fontsize=8.0, pad=5)
-    ax3.set_ylim(21.5, 44.5)
+    ax3.set_ylim(18.0, 47.5)
     ax3.grid(True, linestyle=":", alpha=0.4)
     ax3.legend(loc="lower right", frameon=True, framealpha=0.95, edgecolor="#CBD5E1",
-               fontsize=5.4, labelspacing=0.22, handlelength=1.8, borderpad=0.28)
+               fontsize=5.2, labelspacing=0.20, handlelength=1.8, borderpad=0.25)
 
     fig.tight_layout(w_pad=1.05)
     for ext in ("pdf", "png"):
@@ -519,16 +518,16 @@ def make_fig4_scaling_and_overhead():
     y_lt = [r["ledgertag_tokens_est"] for r in sc]
     ax1.loglog(xs, y_naive, marker="s", color=C_VERM, ls="--", lw=1.5, ms=3.5, label="Naive Join (11.5% leak)")
     ax1.loglog(xs, y_lt, marker="o", color=C_NAVY, ls="-", lw=1.8, ms=3.8, label="AsOfJoin (0.0% leak)")
-    ax1.annotate("170.1x less\n(147 tok)", xy=(5000, 147), xytext=(280, 560),
-                 fontsize=5.9, fontweight="bold", color=C_NAVY,
-                 bbox=dict(boxstyle="round,pad=0.20", fc="#EDF5FC", ec=C_NAVY, lw=0.65),
+    ax1.annotate("170.1x less\n(147 tok)", xy=(4800, 128), xytext=(380, 30),
+                 fontsize=5.5, fontweight="bold", color=C_NAVY,
+                 bbox=dict(boxstyle="round,pad=0.18", fc="#EDF5FC", ec=C_NAVY, lw=0.65),
                  arrowprops=dict(arrowstyle="->", color=C_NAVY, lw=0.85))
     ax1.set_xlabel(r"Versioned History $|\mathcal{E}_{\mathrm{rel}}(c)|$")
     ax1.set_ylabel("Prompt Tokens (log)")
     ax1.set_title("(a) Context Bound (Thm. 1)", fontweight="bold", fontsize=8.0, pad=5)
-    ax1.set_ylim(30, 80000)
+    ax1.set_ylim(18, 120000)
     ax1.grid(True, which="both", linestyle=":", alpha=0.35)
-    ax1.legend(loc="upper left", frameon=True, framealpha=0.95, edgecolor="#CBD5E1", fontsize=5.6)
+    ax1.legend(loc="upper left", frameon=True, framealpha=0.95, edgecolor="#CBD5E1", fontsize=5.5)
 
     # Panel (b): Bi-Temporal Index Lookup Scaling (10^3 -> 10^6)
     bt = STAGE2["part_c_bitemporal_and_dag_scaling"]["bitemporal_cardinality_sweep"]
@@ -537,16 +536,16 @@ def make_fig4_scaling_and_overhead():
     y_idx = [r["indexed_asof_us"] for r in bt]
     ax2.loglog(cs, y_lin, marker="s", color=C_VERM, ls="--", lw=1.5, ms=3.5, label=r"Linear Scan $O(|H_c|)$")
     ax2.loglog(cs, y_idx, marker="o", color=C_TEAL, ls="-", lw=1.8, ms=3.8, label=r"Indexed $O(\log |H_c|)$")
-    ax2.annotate(r"43,241x faster" + "\n" + r"(0.39 $\mu$s @ 1M)", xy=(1_000_000, 0.39), xytext=(4_500, 3.6),
-                 fontsize=5.8, fontweight="bold", color=C_TEAL,
-                 bbox=dict(boxstyle="round,pad=0.20", fc=C_TEAL_LIGHT, ec=C_TEAL, lw=0.65),
+    ax2.annotate(r"43,241x faster" + "\n" + r"(0.39 $\mu$s @ 1M)", xy=(950_000, 0.55), xytext=(5_500, 12.0),
+                 fontsize=5.5, fontweight="bold", color=C_TEAL,
+                 bbox=dict(boxstyle="round,pad=0.18", fc=C_TEAL_LIGHT, ec=C_TEAL, lw=0.65),
                  arrowprops=dict(arrowstyle="->", color=C_TEAL, lw=0.85))
     ax2.set_xlabel(r"Entity History Tuples $|H_c|$")
     ax2.set_ylabel(r"As-Of Latency ($\mu$s, log)")
     ax2.set_title("(b) Bi-Temporal Index Scale", fontweight="bold", fontsize=8.0, pad=5)
-    ax2.set_ylim(0.1, 70000)
+    ax2.set_ylim(0.1, 90000)
     ax2.grid(True, which="both", linestyle=":", alpha=0.35)
-    ax2.legend(loc="upper left", frameon=True, framealpha=0.95, edgecolor="#CBD5E1", fontsize=5.6)
+    ax2.legend(loc="upper left", frameon=True, framealpha=0.95, edgecolor="#CBD5E1", fontsize=5.5)
 
     # Panel (c): End-to-End Log-Scale Latency Breakdown
     mb = DATA["deterministic_microbench"]
@@ -577,7 +576,7 @@ def make_fig4_scaling_and_overhead():
     y = np.arange(len(labels))
     ax3.barh(y, vals, height=0.65, color=colors, edgecolor="#334155", lw=0.55)
     ax3.set_xscale("log")
-    ax3.set_xlim(1e-3, 1.5e5)
+    ax3.set_xlim(1e-3, 3.0e5)
     ax3.set_yticks(y)
     ax3.set_yticklabels(labels, fontsize=6.4)
     ax3.set_xlabel("Median Latency (ms, log)")
@@ -585,12 +584,12 @@ def make_fig4_scaling_and_overhead():
     ax3.grid(axis="x", which="both", linestyle=":", alpha=0.35)
     for i, v in enumerate(vals):
         txt = f"{v:,.0f}ms" if v >= 10 else (f"{v:.2f}ms" if v >= 0.1 else f"{v:.3f}ms")
-        ax3.text(v * 1.38, y[i], txt, va="center", ha="left", fontsize=5.7,
+        ax3.text(v * 1.38, y[i], txt, va="center", ha="left", fontsize=5.6,
                  fontweight="bold" if i == 4 else "normal",
                  color=C_NAVY if i == 4 else "#1E293B")
-    ax3.annotate("<0.02% overhead\n(2,030/s)", xy=(0.44, 4.0), xytext=(22, 1.15),
-                 fontsize=5.8, fontweight="bold", color=C_NAVY,
-                 bbox=dict(boxstyle="round,pad=0.20", fc="#EDF5FC", ec=C_NAVY, lw=0.65),
+    ax3.annotate("<0.02% overhead\n(2,030/s)", xy=(24.0, 4.0), xytext=(120.0, 1.05),
+                 fontsize=5.6, fontweight="bold", color=C_NAVY,
+                 bbox=dict(boxstyle="round,pad=0.18", fc="#EDF5FC", ec=C_NAVY, lw=0.65),
                  arrowprops=dict(arrowstyle="->", color=C_NAVY, lw=0.85))
 
     fig.tight_layout(w_pad=1.05)

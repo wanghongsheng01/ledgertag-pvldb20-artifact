@@ -64,7 +64,7 @@
     },
     "models": {
       "GPT-6.2-Sol": {
-        "tier": "International",
+        "tier": "Frontier",
         "median_latency_ms": 3956.4,
         "p95_latency_ms": 6617.1,
         "mean_tokens": 620.3,
@@ -126,7 +126,7 @@
         }
       },
       "Claude-Opus-5.5": {
-        "tier": "International",
+        "tier": "Frontier",
         "median_latency_ms": 5843.1,
         "p95_latency_ms": 9302.9,
         "mean_tokens": 1131.7,
@@ -188,7 +188,7 @@
         }
       },
       "Gemini-4-Argon": {
-        "tier": "International",
+        "tier": "Frontier",
         "median_latency_ms": 5850.4,
         "p95_latency_ms": 20903.8,
         "mean_tokens": 684.6,
@@ -250,7 +250,7 @@
         }
       },
       "DeepSeek-V4-Pro": {
-        "tier": "Domestic",
+        "tier": "Frontier",
         "median_latency_ms": 4058.1,
         "p95_latency_ms": 8026.7,
         "mean_tokens": 634.5,
@@ -312,7 +312,7 @@
         }
       },
       "Kimi-K3.1-Pro": {
-        "tier": "Domestic",
+        "tier": "Frontier",
         "median_latency_ms": 5628.4,
         "p95_latency_ms": 24377.3,
         "mean_tokens": 645.0,
@@ -374,7 +374,7 @@
         }
       },
       "Qwen3.8-27B": {
-        "tier": "Domestic",
+        "tier": "Open-Weight",
         "median_latency_ms": 8243.4,
         "p95_latency_ms": 11677.4,
         "mean_tokens": 655.2,
@@ -696,7 +696,7 @@
     },
     "models": {
       "GPT-6.2-Sol": {
-        "tier": "International",
+        "tier": "Frontier",
         "median_latency_ms": 4641.6,
         "p95_latency_ms": 9068.7,
         "mean_tokens": 700.3,
@@ -775,7 +775,7 @@
         }
       },
       "Claude-Opus-5.5": {
-        "tier": "International",
+        "tier": "Frontier",
         "median_latency_ms": 7676.4,
         "p95_latency_ms": 11276.3,
         "mean_tokens": 1428.5,
@@ -854,7 +854,7 @@
         }
       },
       "Gemini-4-Argon": {
-        "tier": "International",
+        "tier": "Frontier",
         "median_latency_ms": 6384.4,
         "p95_latency_ms": 15422.2,
         "mean_tokens": 803.4,
@@ -933,7 +933,7 @@
         }
       },
       "DeepSeek-V4-Pro": {
-        "tier": "Domestic",
+        "tier": "Frontier",
         "median_latency_ms": 4512.8,
         "p95_latency_ms": 7221.5,
         "mean_tokens": 778.3,
@@ -1012,7 +1012,7 @@
         }
       },
       "Kimi-K3.1-Pro": {
-        "tier": "Domestic",
+        "tier": "Frontier",
         "median_latency_ms": 6465.5,
         "p95_latency_ms": 24778.4,
         "mean_tokens": 713.7,
@@ -1091,7 +1091,7 @@
         }
       },
       "Qwen3.8-27B": {
-        "tier": "Domestic",
+        "tier": "Open-Weight",
         "median_latency_ms": 8924.7,
         "p95_latency_ms": 12093.5,
         "mean_tokens": 735.6,
